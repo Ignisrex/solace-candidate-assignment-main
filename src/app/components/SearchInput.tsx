@@ -1,24 +1,53 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import SearchFilters from "./SearchFilters";
+import { useAdvocateSearch } from "../hooks/useAdvocateSearch";
+import { Advocate } from "../../db/schema";
 
 interface SearchInputProps {
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onReset: () => void;
+  advocates: Advocate[];
+  onFilteredResults: (filteredAdvocates: Advocate[]) => void;
 }
 
-export default function SearchInput({ onChange, onReset }: SearchInputProps) {
-  const [searchTerm, setSearchTerm] = useState("");
+export default function SearchInput({ 
+  advocates,
+  onFilteredResults
+}: SearchInputProps) {
+  const [currentInput, setCurrentInput] = useState("");
+  
+  const {
+    searchTerms,
+    addSearchTerm,
+    removeSearchTerm,
+    clearAllTerms,
+    filteredAdvocates
+  } = useAdvocateSearch(advocates);
+
+  useEffect(() => {
+    onFilteredResults(filteredAdvocates);
+  }, [filteredAdvocates, onFilteredResults]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(e.target.value);
-    onChange(e);
+    const value = e.target.value;
+    setCurrentInput(value);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const success = addSearchTerm(currentInput);
+      if (success) {
+        setCurrentInput(""); 
+      }
+    }
   };
 
   const handleReset = () => {
-    setSearchTerm("");
-    onReset();
+    setCurrentInput(""); 
+    clearAllTerms(); 
   };
+
   return (
     <div className="bg-white rounded-lg shadow-md p-6 mb-8">
       <h1 className="text-3xl font-bold text-gray-900 mb-6">Solace Advocates</h1>
@@ -29,17 +58,21 @@ export default function SearchInput({ onChange, onReset }: SearchInputProps) {
         </label>
         <div className="mb-4">
           <span className="text-sm text-gray-600">
-            Searching for: <span className="font-semibold text-purple-600">{searchTerm}</span>
+            Searching for: <span className="font-semibold text-purple-600">{currentInput}</span>
           </span>
         </div>
+        
+        <SearchFilters searchTerms={searchTerms} onRemoveTerm={removeSearchTerm} />
+        
         <div className="flex gap-4 items-center">
           <input
             id="search"
             type="text"
-            value={searchTerm}
+            value={currentInput}
             className="flex-1 px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none"
-            placeholder="Search by name, city, degree, specialties, or experience..."
+            placeholder="Search by name, city, degree, specialties, or experience... (Press Enter to save as filter)"
             onChange={handleInputChange}
+            onKeyDown={handleKeyDown}
           />
           <button
             onClick={handleReset}

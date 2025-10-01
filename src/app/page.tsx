@@ -11,6 +11,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  //todo: abstract data fetching to a hook
   useEffect(() => {
     const fetchAdvocates = async () => {
       try {
@@ -25,7 +26,6 @@ export default function Home() {
         
         const jsonResponse = await response.json();
         setAdvocates(jsonResponse.data);
-        setFilteredAdvocates(jsonResponse.data);
       } catch (err) {
         const errorMessage = err instanceof Error ? err.message : "Failed to load advocates";
         setError(errorMessage);
@@ -37,27 +37,6 @@ export default function Home() {
 
     fetchAdvocates();
   }, []);
-
-  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const searchTerm = e.target.value.toLowerCase();
-
-    const filteredAdvocates = advocates.filter((advocate) => {
-      return (
-        advocate.firstName?.toLowerCase().includes(searchTerm) ||
-        advocate.lastName?.toLowerCase().includes(searchTerm) ||
-        advocate.city?.toLowerCase().includes(searchTerm) ||
-        advocate.degree?.toLowerCase().includes(searchTerm) ||
-        advocate.specialties?.some(specialty => specialty.toLowerCase().includes(searchTerm)) ||
-        advocate.yearsOfExperience?.toString().includes(searchTerm)
-      );
-    });
-
-    setFilteredAdvocates(filteredAdvocates);
-  };
-
-  const onClick = () => {
-    setFilteredAdvocates(advocates);
-  };
 
   if (loading) {
     return (
@@ -99,7 +78,10 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SearchInput onChange={onChange} onReset={onClick} />
+        <SearchInput
+          advocates={advocates}
+          onFilteredResults={setFilteredAdvocates}
+        />
         <AdvocateResultsTable advocates={filteredAdvocates} />
       </div>
     </main>
