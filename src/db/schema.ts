@@ -1,24 +1,16 @@
-import { sql } from "drizzle-orm";
-import {
-  pgTable,
-  integer,
-  text,
-  jsonb,
-  serial,
-  timestamp,
-  bigint,
-} from "drizzle-orm/pg-core";
+import { pgTable, serial, text, timestamp, varchar, jsonb, integer } from "drizzle-orm/pg-core";
 
-const advocates = pgTable("advocates", {
+export const advocates = pgTable("advocates", {
   id: serial("id").primaryKey(),
-  firstName: text("first_name").notNull(),
+  firstName: varchar("first_name", { length: 100 }).notNull(),
   lastName: text("last_name").notNull(),
+  phoneNumber: varchar("phone_number", { length: 20 }),
   city: text("city").notNull(),
   degree: text("degree").notNull(),
-  specialties: jsonb("payload").default([]).notNull(),
-  yearsOfExperience: integer("years_of_experience").notNull(),
-  phoneNumber: bigint("phone_number", { mode: "number" }).notNull(),
-  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`),
+  specialties: jsonb("specialties").$type<string[]>().default([]).notNull(),
+  yearsOfExperience: integer("years_of_experience"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
-export { advocates };
+export type Advocate = typeof advocates.$inferSelect;
+export type NewAdvocate = typeof advocates.$inferInsert;

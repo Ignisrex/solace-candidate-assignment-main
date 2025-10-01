@@ -1,12 +1,14 @@
 import db from "../../../db";
 import { advocates } from "../../../db/schema";
-import { advocateData } from "../../../db/seed/advocates";
 
 export async function GET() {
-  // Uncomment this line to use a database
-  // const data = await db.select().from(advocates);
+  try{
+    const data = await db.select().from(advocates);
+    return Response.json({ data });
+  }catch(error){
 
-  const data = advocateData;
-
-  return Response.json({ data });
+    console.error("Database error:", error);
+    const {advocateData} = await import("../../../db/seed/advocates");
+    return Response.json({ data: advocateData });
+  }
 }
