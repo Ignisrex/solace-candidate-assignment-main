@@ -1,6 +1,7 @@
 "use client";
 
 import { Advocate } from "../../db/schema";
+import SpecialtyTags from "./SpecialtyTags";
 
 interface AdvocateRowProps {
   advocate: Advocate;
@@ -22,16 +23,7 @@ export default function AdvocateRow({ advocate }: AdvocateRowProps) {
         {advocate.degree}
       </td>
       <td className="px-6 py-4 text-sm text-gray-500">
-        <div className="flex flex-wrap gap-1 max-w-xs">
-          {advocate.specialties.map((specialty, idx) => (
-            <span
-              key={idx}
-              className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800"
-            >
-              {specialty}
-            </span>
-          ))}
-        </div>
+        <SpecialtyTags specialties={advocate.specialties} />
       </td>
       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
         {advocate.yearsOfExperience} years
