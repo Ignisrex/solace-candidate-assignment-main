@@ -1,88 +1,46 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Advocate } from "../db/schema";
 import SearchInput from "./components/SearchInput";
 import AdvocateResultsTable from "./components/AdvocateResultsTable";
 
 export default function Home() {
   const [advocates, setAdvocates] = useState<Advocate[]>([]);
-  const [filteredAdvocates, setFilteredAdvocates] = useState<Advocate[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true); // Start with loading true
   const [error, setError] = useState<string | null>(null);
 
-  //todo: abstract data fetching to a hook
-  useEffect(() => {
-    const fetchAdvocates = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch("/api/advocates");
-        
-        if (!response.ok) {
-          throw new Error(`Failed to fetch advocates: ${response.status}`);
-        }
-        
-        const jsonResponse = await response.json();
-        setAdvocates(jsonResponse.data);
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : "Failed to load advocates";
-        setError(errorMessage);
-        console.error("Error fetching advocates:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const handleSearchResults = (searchAdvocates: Advocate[], searchLoading: boolean, searchError: string | null) => {
+    setAdvocates(searchAdvocates);
+    setLoading(searchLoading);
+    setError(searchError);
+  };
 
-    fetchAdvocates();
-  }, []);
-
-  if (loading) {
-    return (
-      <main className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-lg shadow-md p-8 text-center">
+  return (
+    <main className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SearchInput onResults={handleSearchResults} />
+        
+        {loading && (
+          <div className="bg-white rounded-lg shadow-md p-8 text-center mb-6">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto"></div>
             <p className="mt-4 text-gray-600">Loading advocates...</p>
           </div>
-        </div>
-      </main>
-    );
-  }
-
-  if (error) {
-    return (
-      <main className="min-h-screen bg-gray-50 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-lg shadow-md p-8 text-center">
+        )}
+        
+        {error && (
+          <div className="bg-white rounded-lg shadow-md p-8 text-center mb-6">
             <div className="text-red-600 mb-4">
               <svg className="mx-auto h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L4.316 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
             </div>
             <h3 className="text-lg font-medium text-gray-900 mb-2">Error Loading Advocates</h3>
-            <p className="text-gray-600 mb-4">{error}</p>
-            <button
-              onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors"
-            >
-              Try Again
-            </button>
+            <p className="text-gray-600">{error}</p>
           </div>
-        </div>
-      </main>
-    );
-  }
-
-  return (
-    <main className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <SearchInput
-          advocates={advocates}
-          onFilteredResults={setFilteredAdvocates}
-        />
-        <AdvocateResultsTable advocates={filteredAdvocates} />
+        )}
+        
+        {!loading && !error && <AdvocateResultsTable advocates={advocates} />}
       </div>
     </main>
   );

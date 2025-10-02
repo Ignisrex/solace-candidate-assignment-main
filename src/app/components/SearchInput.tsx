@@ -6,27 +6,34 @@ import { useAdvocateSearch } from "../hooks/useAdvocateSearch";
 import { Advocate } from "../../db/schema";
 
 interface SearchInputProps {
-  advocates: Advocate[];
-  onFilteredResults: (filteredAdvocates: Advocate[]) => void;
+  onResults: (advocates: Advocate[], loading: boolean, error: string | null) => void;
 }
 
 export default function SearchInput({ 
-  advocates,
-  onFilteredResults
+  onResults
 }: SearchInputProps) {
   const [currentInput, setCurrentInput] = useState("");
   
   const {
     searchTerms,
+    setCurrentInput: setHookCurrentInput,
     addSearchTerm,
     removeSearchTerm,
     clearAllTerms,
-    filteredAdvocates
-  } = useAdvocateSearch(advocates);
+    advocates,
+    loading,
+    error
+  } = useAdvocateSearch();
 
+  
   useEffect(() => {
-    onFilteredResults(filteredAdvocates);
-  }, [filteredAdvocates, onFilteredResults]);
+    setHookCurrentInput(currentInput);
+  }, [currentInput, setHookCurrentInput]);
+
+  
+  useEffect(() => {
+    onResults(advocates, loading, error);
+  }, [advocates, loading, error, onResults]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
