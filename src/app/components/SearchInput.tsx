@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import SearchFilters from "./SearchFilters";
 import { useAdvocateSearch } from "../hooks/useAdvocateSearch";
 import { Advocate } from "../../db/schema";
@@ -12,11 +12,10 @@ interface SearchInputProps {
 export default function SearchInput({ 
   onResults
 }: SearchInputProps) {
-  const [currentInput, setCurrentInput] = useState("");
-  
   const {
     searchTerms,
-    setCurrentInput: setHookCurrentInput,
+    currentInput,
+    setCurrentInput,
     addSearchTerm,
     removeSearchTerm,
     clearAllTerms,
@@ -24,11 +23,6 @@ export default function SearchInput({
     loading,
     error
   } = useAdvocateSearch();
-
-  
-  useEffect(() => {
-    setHookCurrentInput(currentInput);
-  }, [currentInput, setHookCurrentInput]);
 
   
   useEffect(() => {

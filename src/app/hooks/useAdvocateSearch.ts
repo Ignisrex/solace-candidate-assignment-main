@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Advocate } from "../../db/schema";
+import { buildSearchParams } from "../utils/searchHelpers";
 
 // Simple debounce hook
 function useDebounce<T>(value: T, delay: number): T {
@@ -39,28 +40,17 @@ export function useAdvocateSearch() {
   const [initialized, setInitialized] = useState(false);
   const [searchState, setSearchState] = useState<SearchState>({
     advocates: [],
-    loading: true, // Start with loading true for initial load
+    loading: true,
     error: null,
     pagination: null
   });
 
-  // Fetch advocates based on search terms and current input
+  
   const fetchAdvocates = useCallback(async (terms: string[], inputValue: string = "", page: number = 1) => {
     setSearchState(prev => ({ ...prev, loading: true, error: null }));
     
     try {
-      const searchParams = new URLSearchParams();
-      
-      // Add all search terms to the query
-      terms.forEach(term => searchParams.append('terms', term));
-      
-      // Add current input as a search term if it exists
-      if (inputValue.trim()) {
-        searchParams.append('terms', inputValue.trim());
-      }
-      
-      searchParams.append('page', page.toString());
-      searchParams.append('limit', '200');
+      const searchParams = buildSearchParams(terms, inputValue, page, 200);
       
       const response = await fetch(`/api/advocates?${searchParams.toString()}`);
       
@@ -85,7 +75,6 @@ export function useAdvocateSearch() {
     }
   }, []);
 
-  // Initial load effect
   useEffect(() => {
     if (!initialized) {
       setInitialized(true);
@@ -135,7 +124,6 @@ export function useAdvocateSearch() {
     loading: searchState.loading,
     error: searchState.error,
     pagination: searchState.pagination,
-    loadMore,
-    fetchAdvocates
+    loadMore
   };
 }
